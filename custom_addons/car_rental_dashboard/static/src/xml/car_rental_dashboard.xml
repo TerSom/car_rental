@@ -2,138 +2,389 @@
 <templates xml:space="preserve">
     <t t-name="car_rental_dashboard.Dashboard">
         <main class="o_car_rental_dashboard" aria-label="Car Rental Dashboard">
-            <t t-if="state.loading">
-                <div class="o_crd_skeleton_wrap">
+            <t t-if="this.state.loading">
+                <div class="o_crd_skeleton_wrap" aria-busy="true" aria-label="Loading dashboard data">
                     <div class="o_crd_skeleton o_crd_sk_header"/>
-                    <div class="o_crd_sk_kpis">
-                        <div class="o_crd_skeleton o_crd_sk_kpi"/>
-                        <div class="o_crd_skeleton o_crd_sk_kpi"/>
-                        <div class="o_crd_skeleton o_crd_sk_kpi"/>
-                        <div class="o_crd_skeleton o_crd_sk_kpi"/>
+                    <div class="o_crd_skeleton o_crd_sk_headline"/>
+                    <div class="o_crd_sk_top">
+                        <div class="o_crd_skeleton o_crd_sk_panel"/>
+                        <div class="o_crd_skeleton o_crd_sk_rail"/>
                     </div>
-                    <div class="o_crd_sk_grid">
-                        <div class="o_crd_skeleton o_crd_sk_panel_big"/>
-                        <div class="o_crd_skeleton o_crd_sk_panel"/>
-                        <div class="o_crd_skeleton o_crd_sk_panel"/>
+                    <div class="o_crd_skeleton o_crd_sk_card"/>
+                    <div class="o_crd_sk_three">
+                        <div class="o_crd_skeleton o_crd_sk_panel_sm"/>
+                        <div class="o_crd_skeleton o_crd_sk_panel_sm"/>
+                        <div class="o_crd_skeleton o_crd_sk_panel_sm"/>
                     </div>
                 </div>
             </t>
-            <t t-elif="state.data">
-                <header class="o_crd_header">
-                    <div>
-                        <p class="o_crd_eyebrow">CAR RENTAL OPERATIONS</p>
-                        <h1>Dashboard</h1>
-                        <p class="o_crd_subtitle">Week overview · <t t-esc="state.data.week_label"/></p>
-                    </div>
-                    <div class="o_crd_actions">
-                        <button class="btn o_crd_button o_crd_button_ghost" t-on-click="refresh">
-                            <i class="fa fa-refresh" t-att-class="{'fa-spin': state.refreshing}"/> Refresh
-                        </button>
-                        <button class="btn o_crd_button o_crd_button_ghost" t-on-click="exportOrders">
-                            <i class="fa fa-file-excel-o"/> Export
-                        </button>
-                        <button class="btn o_crd_button o_crd_button_primary" t-on-click="createRental">
-                            <i class="fa fa-plus"/> New Rental
-                        </button>
-                    </div>
-                </header>
 
-                <section class="o_crd_kpis" aria-label="Key performance indicators">
-                    <button class="o_crd_kpi o_crd_kpi_emerald" t-on-click="() => this.openModel('car.rental.vehicle')">
-                        <span class="o_crd_kpi_icon"><i class="fa fa-car"/></span>
-                        <span class="o_crd_kpi_label">Total Vehicles</span>
-                        <strong t-esc="state.data.kpis.vehicles"/>
-                        <small><t t-esc="state.data.fleet.rented"/> currently rented</small>
-                    </button>
-                    <button class="o_crd_kpi o_crd_kpi_mint" t-on-click="() => this.openModel('car.rental.order', [['state', '=', 'confirmed']])">
-                        <span class="o_crd_kpi_icon"><i class="fa fa-key"/></span>
-                        <span class="o_crd_kpi_label">Active Rentals</span>
-                        <strong t-esc="state.data.kpis.active_rentals"/>
-                        <small><t t-esc="state.data.kpis.completed_orders"/> completed this month</small>
-                    </button>
-                    <button class="o_crd_kpi o_crd_kpi_light" t-on-click="() => this.openModel('car.rental.vehicle', [['state', '=', 'available']])">
-                        <span class="o_crd_kpi_icon"><i class="fa fa-check-circle"/></span>
-                        <span class="o_crd_kpi_label">Available Now</span>
-                        <strong t-esc="state.data.kpis.available_vehicles"/>
-                        <small>Ready for next booking</small>
-                    </button>
-                    <button class="o_crd_kpi o_crd_kpi_warning" t-on-click="() => this.openModel('car.rental.order', [['state', '=', 'confirmed'], ['date_end', '&lt;', state.data.today]])">
-                        <span class="o_crd_kpi_icon"><i class="fa fa-clock-o"/></span>
-                        <span class="o_crd_kpi_label">Overdue Rentals</span>
-                        <strong t-esc="state.data.kpis.overdue_orders"/>
-                        <small>Need follow-up today</small>
+            <t t-elif="this.state.error and !this.state.data">
+                <section class="o_crd_error_panel" role="alert">
+                    <i class="oi o_crd_error_icon" data-icon="error_outline" role="img" aria-hidden="true"/>
+                    <div class="o_crd_error_copy">
+                        <h1>Unable to load the dashboard</h1>
+                        <p t-out="this.state.error"/>
+                    </div>
+                    <button type="button" class="btn o_crd_btn o_crd_btn_primary" t-on-click="this.refresh">
+                        <i class="oi" data-icon="refresh" role="img" aria-hidden="true"/>
+                        <span>Retry</span>
                     </button>
                 </section>
+            </t>
 
-                <section class="o_crd_grid">
-                    <article class="o_crd_panel o_crd_revenue">
-                        <div class="o_crd_panel_heading">
-                            <div>
-                                <h2>Weekly Rental Revenue</h2>
-                                <p>Confirmed and completed rentals</p>
-                            </div>
-                            <strong t-esc="formatCurrency(state.data.kpis.week_revenue)"/>
+            <t t-elif="this.state.data">
+                <div class="o_crd_shell" t-att-class="{ 'is-refreshing': this.state.refreshing }">
+                    <div class="o_crd_inline_error" role="alert" t-if="this.state.error">
+                        <span>Refresh failed: <t t-out="this.state.error"/></span>
+                        <button type="button" class="o_crd_inline_link" t-on-click="this.refresh">Retry</button>
+                    </div>
+
+                    <header class="o_crd_header">
+                        <div class="o_crd_header_copy">
+                            <h1>Dashboard</h1>
+                            <p class="o_crd_period" t-out="this.state.data.period_label"/>
                         </div>
-                        <div class="o_crd_chart" aria-label="Weekly rental revenue chart">
-                            <t t-foreach="state.data.revenue" t-as="item" t-key="item.label">
-                                <div class="o_crd_bar_group">
-                                    <div class="o_crd_bar_value" t-esc="formatCurrency(item.amount)"/>
-                                    <div class="o_crd_bar_track">
-                                        <div class="o_crd_bar" t-att-style="'height: ' + item.height + '%'"/>
+                        <div class="o_crd_header_actions">
+                            <button type="button" class="o_crd_btn o_crd_btn_secondary"
+                                    t-on-click="this.refresh" t-att-disabled="this.state.refreshing">
+                                <i class="oi" data-icon="refresh" role="img" aria-hidden="true"
+                                   t-att-class="{ 'o_crd_spin': this.state.refreshing }"/>
+                                <span>Refresh</span>
+                            </button>
+                            <button type="button" class="o_crd_btn o_crd_btn_secondary" t-on-click="this.exportOrders">
+                                <i class="oi" data-icon="table_chart" role="img" aria-hidden="true"/>
+                                <span>Export</span>
+                            </button>
+                            <button type="button" class="o_crd_btn o_crd_btn_primary" t-on-click="this.createRental">
+                                <i class="oi" data-icon="add" role="img" aria-hidden="true"/>
+                                <span>New Rental</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <section class="o_crd_headline" aria-label="Revenue this month">
+                        <p class="o_crd_headline_label">Revenue this month</p>
+                        <div class="o_crd_headline_row">
+                            <strong class="o_crd_headline_value" t-out="this.formatCurrency(this.state.data.headline.amount)"/>
+                            <span class="o_crd_delta" t-if="this.state.data.headline.delta_pct !== null"
+                                  t-att-class="'o_crd_delta is-' + this.state.data.headline.delta_direction">
+                                <i class="oi" role="img" aria-hidden="true"
+                                   t-att-data-icon="this.state.data.headline.delta_direction === 'down' ? 'trending_down' : 'trending_up'"/>
+                                <t t-out="Math.abs(this.state.data.headline.delta_pct)"/>%
+                            </span>
+                        </div>
+                    </section>
+
+                    <section class="o_crd_top_grid">
+                        <article class="o_crd_panel o_crd_hero">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>Weekly revenue</h2>
+                                    <p>Confirmed and completed rentals</p>
+                                </div>
+                                <div class="o_crd_panel_controls">
+                                    <strong class="o_crd_total_figure" t-out="this.formatCurrency(this.state.data.revenue.total)"/>
+                                    <div class="o_crd_segmented_toggle" role="group" aria-label="Revenue view">
+                                        <button type="button"
+                                                t-att-class="{ 'is-active': this.state.revenueView === 'chart' }"
+                                                t-att-aria-pressed="this.state.revenueView === 'chart' ? 'true' : 'false'"
+                                                t-on-click="() => this.setRevenueView('chart')">Chart</button>
+                                        <button type="button"
+                                                t-att-class="{ 'is-active': this.state.revenueView === 'table' }"
+                                                t-att-aria-pressed="this.state.revenueView === 'table' ? 'true' : 'false'"
+                                                t-on-click="() => this.setRevenueView('table')">Table</button>
                                     </div>
-                                    <span t-esc="item.label"/>
+                                </div>
+                            </div>
+
+                            <div class="o_crd_readout" t-if="this.state.revenueView === 'chart'" aria-live="polite">
+                                <t t-if="this.state.hoveredBar">
+                                    <span class="o_crd_readout_key" t-out="this.state.hoveredBar.label"/>
+                                    <strong class="o_crd_readout_value" t-out="this.formatCurrency(this.state.hoveredBar.amount)"/>
+                                    <span class="o_crd_readout_share"><t t-out="this.state.hoveredBar.share_pct"/>% of week</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="o_crd_readout_hint">Hover or focus a day for exact revenue</span>
+                                </t>
+                            </div>
+
+                            <t t-if="this.state.revenueView === 'chart'">
+                                <div class="o_crd_chart" role="region" aria-label="Weekly revenue chart">
+                                    <div class="o_crd_y_axis" aria-hidden="true">
+                                        <span t-foreach="this.revenueChart().ticks" t-as="tick" t-key="tick_index"
+                                              t-out="this.formatCompact(tick)"/>
+                                    </div>
+                                    <div class="o_crd_plot">
+                                        <div class="o_crd_gridlines" aria-hidden="true">
+                                            <span class="o_crd_gridline" t-if="this.revenueChart().hasData"/>
+                                            <span class="o_crd_gridline" t-if="this.revenueChart().hasData"/>
+                                            <span class="o_crd_gridline o_crd_baseline"/>
+                                        </div>
+                                        <p class="o_crd_chart_empty_note" t-if="!this.revenueChart().hasData">
+                                            No recorded rental revenue this week.
+                                        </p>
+                                        <div class="o_crd_bars">
+                                            <div class="o_crd_bar_slot" tabindex="0"
+                                                 t-foreach="this.revenueChart().bars" t-as="bar" t-key="bar.date"
+                                                 t-att-aria-label="bar.label + ': ' + this.formatCurrency(bar.amount)"
+                                                 t-on-pointerenter="() => this.setHoveredBar(bar)"
+                                                 t-on-pointerleave="() => this.clearHoveredBar()"
+                                                 t-on-focus="() => this.setHoveredBar(bar)"
+                                                 t-on-blur="() => this.clearHoveredBar()">
+                                                <div class="o_crd_bar_wrap">
+                                                    <div class="o_crd_bar_mark"
+                                                         t-att-class="{ 'is-zero': bar.amount === 0 }"
+                                                         t-att-style="'height: ' + bar.heightPct + '%'">
+                                                        <span class="o_crd_peak_label" t-if="bar.isPeak"
+                                                              t-out="this.formatCompact(bar.amount)"/>
+                                                    </div>
+                                                </div>
+                                                <span class="o_crd_bar_label" t-out="bar.label"/>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </t>
-                        </div>
-                    </article>
+                            <t t-else="">
+                                <div class="o_crd_table_wrap">
+                                    <table class="o_crd_table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Day</th>
+                                                <th scope="col" class="text-end">Revenue</th>
+                                                <th scope="col" class="text-end">Share</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="this.revenueChart().bars" t-as="bar" t-key="bar.date">
+                                                <td t-out="bar.label"/>
+                                                <td class="text-end o_crd_num" t-out="this.formatCurrency(bar.amount)"/>
+                                                <td class="text-end o_crd_num"><t t-out="bar.share_pct"/>%</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </article>
 
-                    <article class="o_crd_panel o_crd_fleet">
-                        <div class="o_crd_panel_heading">
-                            <div>
-                                <h2>Fleet Status</h2>
-                                <p>Live vehicle allocation</p>
-                            </div>
-                            <button class="o_crd_icon_button" title="Open vehicles" t-on-click="() => this.openModel('car.rental.vehicle')"><i class="fa fa-arrow-up-right"/></button>
-                        </div>
-                        <div class="o_crd_donut_wrap">
-                            <div class="o_crd_donut" t-att-style="'background: ' + fleetGradient">
-                                <div><strong t-esc="state.data.kpis.vehicles"/><span>vehicles</span></div>
-                            </div>
-                            <div class="o_crd_legend">
-                                <button t-on-click="() => this.openModel('car.rental.vehicle', [['state', '=', 'available']])"><i class="o_crd_dot o_crd_dot_available"/>Available <strong t-esc="state.data.fleet.available"/></button>
-                                <button t-on-click="() => this.openModel('car.rental.vehicle', [['state', '=', 'rented']])"><i class="o_crd_dot o_crd_dot_rented"/>Rented <strong t-esc="state.data.fleet.rented"/></button>
-                                <button t-on-click="() => this.openModel('car.rental.vehicle', [['state', '=', 'maintenance']])"><i class="o_crd_dot o_crd_dot_maintenance"/>Maintenance <strong t-esc="state.data.fleet.maintenance"/></button>
-                            </div>
-                        </div>
-                    </article>
+                        <aside class="o_crd_panel o_crd_rail" aria-label="Key figures">
+                            <button type="button" class="o_crd_rail_row"
+                                    t-on-click="() => this.openModel('car.rental.order', [['state', 'in', ['confirmed', 'done']]])">
+                                <span class="o_crd_rail_label">Revenue</span>
+                                <strong class="o_crd_rail_value" t-out="this.formatCurrency(this.state.data.rail.revenue)"/>
+                            </button>
+                            <button type="button" class="o_crd_rail_row"
+                                    t-att-disabled="!this.state.data.availability.invoices"
+                                    t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', 'in', ['not_paid', 'partial']], ['car_rental_order_id', '!=', false]])">
+                                <span class="o_crd_rail_label">Receivable</span>
+                                <strong class="o_crd_rail_value" t-out="this.formatCurrency(this.state.data.rail.receivable)"/>
+                                <span class="o_crd_rail_note" t-if="!this.state.data.availability.invoices">No accounting access</span>
+                            </button>
+                            <button type="button" class="o_crd_rail_row"
+                                    t-att-disabled="!this.state.data.availability.invoices"
+                                    t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', '=', 'paid'], ['car_rental_order_id', '!=', false]])">
+                                <span class="o_crd_rail_label">Collected</span>
+                                <strong class="o_crd_rail_value" t-out="this.formatCurrency(this.state.data.rail.collected)"/>
+                            </button>
+                            <div class="o_crd_rail_divider"/>
+                            <button type="button" class="o_crd_rail_row o_crd_rail_row_wide"
+                                    t-on-click="() => this.openModel('car.rental.vehicle')">
+                                <span class="o_crd_rail_label">Fleet utilisation</span>
+                                <strong class="o_crd_rail_value"><t t-out="this.state.data.rail.utilisation_pct"/>%</strong>
+                                <span class="o_crd_progress" aria-hidden="true">
+                                    <span class="o_crd_progress_fill"
+                                          t-att-style="'width: ' + this.state.data.rail.utilisation_pct + '%'"/>
+                                </span>
+                            </button>
+                        </aside>
+                    </section>
 
-                    <article class="o_crd_panel o_crd_operations">
-                        <div class="o_crd_panel_heading"><div><h2>Operations</h2><p>Payment and accessory flow</p></div></div>
-                        <div class="o_crd_operations_list">
-                            <button t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', '=', 'paid'], ['car_rental_order_id', '!=', false]])">
-                                <span class="o_crd_operation_icon o_crd_operation_paid"><i class="fa fa-check"/></span><span>Paid Invoices<small>Payments received</small></span><strong t-esc="state.data.payments.paid"/><i class="fa fa-angle-right"/>
+                    <section class="o_crd_card" aria-label="Fleet ready to rent">
+                        <div class="o_crd_card_copy">
+                            <p class="o_crd_card_label">Fleet ready to rent</p>
+                            <p class="o_crd_card_value">
+                                <strong t-out="this.state.data.fleet.available"/>
+                                <span>of <t t-out="this.state.data.fleet.total"/> vehicles</span>
+                            </p>
+                            <p class="o_crd_card_meta">
+                                <t t-out="this.state.data.fleet.rented"/> rented ·
+                                <t t-out="this.state.data.fleet.maintenance"/> in maintenance
+                            </p>
+                        </div>
+                        <div class="o_crd_card_actions">
+                            <button type="button" class="o_crd_card_action" t-on-click="this.createRental">
+                                <i class="oi" data-icon="add" role="img" aria-hidden="true"/>
+                                <span>New Rental</span>
                             </button>
-                            <button t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', 'in', ['not_paid', 'partial']], ['car_rental_order_id', '!=', false]])">
-                                <span class="o_crd_operation_icon o_crd_operation_unpaid"><i class="fa fa-exclamation"/></span><span>Open Invoices<small>Payment follow-up</small></span><strong t-esc="state.data.payments.unpaid"/><i class="fa fa-angle-right"/>
+                            <button type="button" class="o_crd_card_action"
+                                    t-on-click="() => this.openModel('car.rental.vehicle', [['state', '=', 'available']])">
+                                <i class="oi" data-icon="directions_car" role="img" aria-hidden="true"/>
+                                <span>Available</span>
                             </button>
-                            <button t-on-click="() => this.openModel('stock.picking', [['picking_type_code', '=', 'outgoing'], ['state', 'not in', ['done', 'cancel']], ['car_rental_order_id', '!=', false]])">
-                                <span class="o_crd_operation_icon o_crd_operation_out"><i class="fa fa-truck"/></span><span>Pending Delivery<small>Accessories to dispatch</small></span><strong t-esc="state.data.transfers.outgoing_pending"/><i class="fa fa-angle-right"/>
+                            <button type="button" class="o_crd_card_action"
+                                    t-on-click="() => this.openModel('car.rental.order', [['state', '=', 'confirmed']])">
+                                <i class="oi" data-icon="key" role="img" aria-hidden="true"/>
+                                <span>Active Rentals</span>
                             </button>
-                            <button t-on-click="() => this.openModel('stock.picking', [['picking_type_code', '=', 'incoming'], ['state', 'not in', ['done', 'cancel']], ['car_rental_order_id', '!=', false]])">
-                                <span class="o_crd_operation_icon o_crd_operation_in"><i class="fa fa-undo"/></span><span>Pending Return<small>Accessories to receive</small></span><strong t-esc="state.data.transfers.incoming_pending"/><i class="fa fa-angle-right"/>
+                            <button type="button" class="o_crd_card_action"
+                                    t-att-disabled="!this.state.data.availability.invoices"
+                                    t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['car_rental_order_id', '!=', false]])">
+                                <i class="oi" data-icon="receipt_long" role="img" aria-hidden="true"/>
+                                <span>Invoices</span>
                             </button>
                         </div>
-                    </article>
-                </section>
+                    </section>
 
-                <section class="o_crd_attention">
-                    <div class="o_crd_section_heading"><div><p class="o_crd_eyebrow">ACTION CENTER</p><h2>Needs Attention</h2></div></div>
-                    <div class="o_crd_attention_grid">
-                        <article class="o_crd_list_card"><h3><span class="o_crd_alert_dot o_crd_alert_red"/>Overdue Rentals <small t-esc="state.data.alerts.overdue.length"/></h3><t t-if="state.data.alerts.overdue.length"><button t-foreach="state.data.alerts.overdue" t-as="order" t-key="order.id" t-on-click="() => this.openRecord('car.rental.order', order.id)"><span><strong t-esc="order.name"/><small><t t-esc="order.customer"/> · <t t-esc="order.vehicle"/></small></span><time t-esc="order.date"/><i class="fa fa-angle-right"/></button></t><p t-else="" class="o_crd_empty">No overdue rentals.</p></article>
-                        <article class="o_crd_list_card"><h3><span class="o_crd_alert_dot o_crd_alert_amber"/>Open Invoices <small t-esc="state.data.alerts.unpaid.length"/></h3><t t-if="state.data.alerts.unpaid.length"><button t-foreach="state.data.alerts.unpaid" t-as="invoice" t-key="invoice.id" t-on-click="() => this.openRecord('account.move', invoice.id)"><span><strong t-esc="invoice.name"/><small t-esc="invoice.customer"/></span><time t-esc="formatCurrency(invoice.amount)"/><i class="fa fa-angle-right"/></button></t><p t-else="" class="o_crd_empty">No open invoices.</p></article>
-                        <article class="o_crd_list_card"><h3><span class="o_crd_alert_dot o_crd_alert_mint"/>Transfers <small t-esc="state.data.alerts.outgoing.length + state.data.alerts.incoming.length"/></h3><t t-if="state.data.alerts.outgoing.length or state.data.alerts.incoming.length"><button t-foreach="state.data.alerts.outgoing" t-as="picking" t-key="picking.id" t-on-click="() => this.openRecord('stock.picking', picking.id)"><span><strong t-esc="picking.name"/><small>Delivery · <t t-esc="picking.order"/></small></span><i class="fa fa-angle-right"/></button><button t-foreach="state.data.alerts.incoming" t-as="picking" t-key="picking.id" t-on-click="() => this.openRecord('stock.picking', picking.id)"><span><strong t-esc="picking.name"/><small>Return · <t t-esc="picking.order"/></small></span><i class="fa fa-angle-right"/></button></t><p t-else="" class="o_crd_empty">No pending transfers.</p></article>
-                    </div>
-                </section>
+                    <section class="o_crd_three_grid">
+                        <article class="o_crd_panel">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>By category</h2>
+                                    <p>Vehicle mix and monthly revenue</p>
+                                </div>
+                            </div>
+                            <div class="o_crd_category_stack" t-if="this.state.data.categories.length" aria-hidden="true">
+                                <span class="o_crd_category_seg"
+                                      t-foreach="this.state.data.categories" t-as="category" t-key="category.id or 'none'"
+                                      t-att-class="'o_crd_category_seg_' + (category_index % 5)"
+                                      t-att-style="'width: ' + category.share_pct + '%'"/>
+                            </div>
+                            <div class="o_crd_category_list" t-if="this.state.data.categories.length">
+                                <button type="button" class="o_crd_category_row"
+                                        t-foreach="this.state.data.categories" t-as="category" t-key="category.id or 'none'"
+                                        t-on-click="() => this.openCategory(category)">
+                                    <span class="o_crd_swatch"
+                                          t-att-class="'o_crd_swatch_' + (category_index % 5)" aria-hidden="true"/>
+                                    <span class="o_crd_category_name" t-out="category.name"/>
+                                    <strong class="o_crd_category_count" t-out="category.count"/>
+                                    <span class="o_crd_category_pct"><t t-out="category.share_pct"/>%</span>
+                                    <span class="o_crd_category_revenue" t-out="this.formatCurrency(category.revenue)"/>
+                                </button>
+                            </div>
+                            <div class="o_crd_empty_state" t-else="">
+                                <p>No vehicles registered yet.</p>
+                            </div>
+                        </article>
+
+                        <article class="o_crd_panel o_crd_gauge_panel">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>Fleet health</h2>
+                                    <p>Available vehicles right now</p>
+                                </div>
+                            </div>
+                            <div class="o_crd_gauge">
+                                <svg class="o_crd_gauge_svg" viewBox="0 0 120 120" role="img"
+                                     t-att-aria-label="this.state.data.health.pct + '% of the fleet is available'">
+                                    <circle class="o_crd_gauge_track" cx="60" cy="60" r="52"/>
+                                    <circle class="o_crd_gauge_fill" cx="60" cy="60" r="52"
+                                            t-att-style="'stroke-dasharray: ' + (this.state.data.health.pct * 3.267) + ' 999'"/>
+                                </svg>
+                                <span class="o_crd_gauge_value" aria-hidden="true"><t t-out="this.state.data.health.pct"/>%</span>
+                            </div>
+                            <p class="o_crd_gauge_caption">
+                                <strong t-out="this.state.data.health.available"/>
+                                of <t t-out="this.state.data.health.total"/> vehicles available
+                            </p>
+                        </article>
+
+                        <article class="o_crd_panel">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>Top vehicles</h2>
+                                    <p>Revenue over the last 12 months</p>
+                                </div>
+                            </div>
+                            <div class="o_crd_vehicle_list" t-if="this.state.data.top_vehicles.length">
+                                <button type="button" class="o_crd_vehicle_row"
+                                        t-foreach="this.state.data.top_vehicles" t-as="vehicle" t-key="vehicle.id"
+                                        t-on-click="() => this.openVehicle(vehicle)">
+                                    <span class="o_crd_vehicle_main">
+                                        <strong t-out="vehicle.label"/>
+                                        <small t-out="vehicle.plate"/>
+                                    </span>
+                                    <svg class="o_crd_spark" viewBox="0 0 70 24" preserveAspectRatio="none"
+                                         aria-hidden="true">
+                                        <polyline t-att-points="this.sparkPoints(vehicle.spark)"/>
+                                    </svg>
+                                    <strong class="o_crd_vehicle_revenue" t-out="this.formatCurrency(vehicle.revenue)"/>
+                                </button>
+                            </div>
+                            <div class="o_crd_empty_state" t-else="">
+                                <p>No rental revenue recorded yet.</p>
+                            </div>
+                        </article>
+                    </section>
+
+                    <section class="o_crd_bottom_grid">
+                        <article class="o_crd_panel">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>Recent transactions</h2>
+                                    <p>Latest rental orders</p>
+                                </div>
+                                <button type="button" class="o_crd_inline_link"
+                                        t-on-click="() => this.openModel('car.rental.order')">View all</button>
+                            </div>
+                            <div class="o_crd_tx_list" t-if="this.state.data.transactions.length">
+                                <button type="button" class="o_crd_transaction_row"
+                                        t-foreach="this.state.data.transactions" t-as="order" t-key="order.id"
+                                        t-on-click="() => this.openOrder(order)">
+                                    <span class="o_crd_tx_main">
+                                        <strong t-out="order.partner"/>
+                                        <small><t t-out="order.name"/> · <t t-out="order.vehicle"/></small>
+                                    </span>
+                                    <span class="o_crd_tx_date" t-out="order.date"/>
+                                    <span class="o_crd_tx_amount" t-out="this.formatCurrency(order.amount)"/>
+                                    <span class="o_crd_tx_tag" t-att-class="'o_crd_tx_tag_' + order.payment_state"
+                                          t-out="this.paymentStateLabel(order.payment_state)"/>
+                                </button>
+                            </div>
+                            <div class="o_crd_empty_state" t-else="">
+                                <p>No rental orders yet.</p>
+                            </div>
+                        </article>
+
+                        <article class="o_crd_panel">
+                            <div class="o_crd_panel_head">
+                                <div>
+                                    <h2>Needs attention</h2>
+                                    <p>Blocked and pending work</p>
+                                </div>
+                            </div>
+                            <div class="o_crd_queue_list">
+                                <button type="button" class="o_crd_queue_row"
+                                        t-on-click="() => this.openModel('car.rental.order', [['state', '=', 'confirmed'], ['date_end', '&lt;', this.state.data.today]])">
+                                    <i class="oi" data-icon="schedule" role="img" aria-hidden="true"/>
+                                    <span class="o_crd_queue_name">Overdue returns</span>
+                                    <strong class="o_crd_queue_value" t-out="this.state.data.kpis.overdue_orders"/>
+                                </button>
+                                <button type="button" class="o_crd_queue_row"
+                                        t-att-disabled="!this.state.data.availability.invoices"
+                                        t-on-click="() => this.openModel('account.move', [['move_type', '=', 'out_invoice'], ['state', '=', 'posted'], ['payment_state', 'in', ['not_paid', 'partial']], ['car_rental_order_id', '!=', false]])">
+                                    <i class="oi" data-icon="receipt_long" role="img" aria-hidden="true"/>
+                                    <span class="o_crd_queue_name">Open invoices</span>
+                                    <strong class="o_crd_queue_value" t-out="this.state.data.queues.unpaid.length"/>
+                                </button>
+                                <button type="button" class="o_crd_queue_row"
+                                        t-att-disabled="!this.state.data.availability.transfers"
+                                        t-on-click="() => this.openModel('stock.picking', [['picking_type_code', '=', 'outgoing'], ['state', 'not in', ['done', 'cancel']], ['car_rental_order_id', '!=', false]])">
+                                    <i class="oi" data-icon="local_shipping" role="img" aria-hidden="true"/>
+                                    <span class="o_crd_queue_name">Pending deliveries</span>
+                                    <strong class="o_crd_queue_value" t-out="this.state.data.queues.outgoing.length"/>
+                                </button>
+                                <button type="button" class="o_crd_queue_row"
+                                        t-att-disabled="!this.state.data.availability.transfers"
+                                        t-on-click="() => this.openModel('stock.picking', [['picking_type_code', '=', 'incoming'], ['state', 'not in', ['done', 'cancel']], ['car_rental_order_id', '!=', false]])">
+                                    <i class="oi" data-icon="undo" role="img" aria-hidden="true"/>
+                                    <span class="o_crd_queue_name">Pending returns</span>
+                                    <strong class="o_crd_queue_value" t-out="this.state.data.queues.incoming.length"/>
+                                </button>
+                            </div>
+                        </article>
+                    </section>
+                </div>
             </t>
         </main>
     </t>
