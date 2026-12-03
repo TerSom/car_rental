@@ -1,6 +1,6 @@
 {
     'name': 'Car Rental',
-    'version': '1.0',
+    'version': '20.0.1.0.0',
     'category': 'Services',
     'summary': 'Car Rental Management System',
     'description': """Car Rental Management System""",
@@ -8,7 +8,6 @@
     'depends': ['base','mail'],
     'data': [
         'security/car_rental_security.xml',
-        'security/ir.model.access.csv',
         'views/car_rental_category_views.xml',
         'views/car_rental_feature_views.xml',
         'views/car_rental_vehicle_views.xml',
@@ -23,6 +22,7 @@
         'data/car_rental_cron.xml',
         'wizard/car_rental_export_wizard.xml',
         'views/car_rental_menus.xml',
+        'security/ir.access.csv',
     ],
     'demo': [
         'demo/demo.xml',

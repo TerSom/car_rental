@@ -85,7 +85,7 @@
                 <filter name="Done" string="Done" domain="[('state', '=', 'done')]" />
                 <filter name="Cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]" />
                 <filter name="Overdue" string="Overdue" domain="[('date_end', '&lt;', context_today()),('state','=','confirmed')]"/>
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_by_vehicle_id" string="Vehicle" context="{'group_by': 'vehicle_id'}" />
                 </group>
             </search>

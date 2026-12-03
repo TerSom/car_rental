@@ -7,7 +7,7 @@ class CarRentalReturnWizard(models.TransientModel):
 
     order_id = fields.Many2one('car.rental.order', string='Order', required=True)
     vehicle_id = fields.Many2one('car.rental.vehicle', string='Vehicle')
-    actual_return_date = fields.Date(string='Actual Return Date', default=fields.Date.today(), required=True)
+    actual_return_date = fields.Date(string='Actual Return Date', default=fields.Date.today, required=True)
     milage_return = fields.Integer(string='Current Mileage', required=True)
     condition_notes = fields.Text(string='Vehicle Condition Notes')
 

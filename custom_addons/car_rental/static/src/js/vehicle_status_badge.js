@@ -2,11 +2,11 @@
 
 import { registry } from "@web/core/registry";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { Component } from "@odoo/owl";
+import { Component, useProps } from "@odoo/owl";
 
 export class VehicleStatusBadge extends Component {
     static template = "car_rental.VehicleStatusBadge";
-    static props = { ...standardFieldProps };
+    props = useProps({ ...standardFieldProps });
 
     get label() {
         const field = this.props.record.fields[this.props.name];

@@ -65,7 +65,7 @@ class CarRentalOrder(models.Model):
                     'name': line.product_id.display_name,
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.qty,
-                    'product_uom': line.product_id.uom_id.id,
+                    'uom_id': line.product_id.uom_id.id,
                     'location_id': picking_type.default_location_src_id.id,
                     'location_dest_id': customer_location.id,
                 })
@@ -110,7 +110,7 @@ class CarRentalOrder(models.Model):
                     'name': line.product_id.display_name,
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.qty,
-                    'product_uom': line.product_id.uom_id.id,
+                    'uom_id': line.product_id.uom_id.id,
                     'location_id': customer_location.id,
                     'location_dest_id': picking_type.default_location_dest_id.id,
                 })

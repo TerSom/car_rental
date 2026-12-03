@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_car_rental_category_user,car.rental.category.user,car.rental.category,car_rental.group_car_rental_user,cr,
+access_car_rental_category_manager,car.rental.category.manager,car.rental.category,car_rental.group_car_rental_manager,cru,
+access_car_rental_category_admin,car.rental.category.admin,car.rental.category,car_rental.group_car_rental_admin,crud,
+car_rental_order_rule_own,Car Rental Order: Users can only see own orders,car.rental.order,car_rental.group_car_rental_user,r,"[('create_uid', '=', user.id)]"
+car_rental_order_rule_own_1,Car Rental Order: Users can only see own orders,car.rental.order,car_rental.group_car_rental_manager,cru,"[('create_uid', '=', user.id)]"
+car_rental_order_rule_own_2,Car Rental Order: Users can only see own orders,car.rental.order,car_rental.group_car_rental_admin,crud,"[('create_uid', '=', user.id)]"
+car_rental_vehicle_rule_own,Car Rental Vehicle: All users can view vehicles,car.rental.vehicle,car_rental.group_car_rental_user,r,
+car_rental_vehicle_rule_own_1,Car Rental Vehicle: All users can view vehicles,car.rental.vehicle,car_rental.group_car_rental_manager,cru,
+car_rental_vehicle_rule_own_2,Car Rental Vehicle: All users can view vehicles,car.rental.vehicle,car_rental.group_car_rental_admin,crud,
+access_car_rental_feature_user,car.rental.feature.user,car.rental.feature,car_rental.group_car_rental_user,r,
+access_car_rental_feature_manager,car.rental.feature.manager,car.rental.feature,car_rental.group_car_rental_manager,cru,
+access_car_rental_feature_admin,car.rental.feature.admin,car.rental.feature,car_rental.group_car_rental_admin,crud,
+access_car_rental_return_wizard_user,car.rental.return.wizard.user,car.rental.return.wizard,car_rental.group_car_rental_user,crud,
+access_car_rental_export_wizard_user,car.rental.export.wizard.user,car.rental.export.wizard,car_rental.group_car_rental_user,crud,

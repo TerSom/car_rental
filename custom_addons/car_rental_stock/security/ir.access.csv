@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_car_rental_order_line_user,car.rental.order.line.user,car.rental.order.line,car_rental.group_car_rental_user,crud,

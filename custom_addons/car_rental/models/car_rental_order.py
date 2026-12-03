@@ -28,10 +28,14 @@ class CarRentalOrder(models.Model):
         compute='_compute_vehicle_ids',
     )
 
-    _sql_constraints = [
-        ('check_dates', 'CHECK(date_end > date_start)', 'End date must be after start date.'),
-        ('name_unique', 'UNIQUE(name)', 'Order number must be unique.')
-    ]
+    _check_dates = models.Constraint(
+        'CHECK(date_end > date_start)',
+        "End date must be after start date.",
+    )
+    _name_unique = models.Constraint(
+        'UNIQUE(name)',
+        "Order number must be unique.",
+    )
 
     @api.depends('vehicle_id')
     def _compute_vehicle_ids(self):
@@ -53,7 +57,7 @@ class CarRentalOrder(models.Model):
             order.total_amount = order.vehicle_id.daily_rate * order.total_days
 
     @api.constrains('date_start', 'date_end')
-    def _check_dates(self):
+    def _check_order_dates(self):
         for order in self:
             if order.date_start and order.date_end and order.date_end <= order.date_start:
                 raise ValidationError('End date must be after start date.')

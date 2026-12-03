@@ -1,6 +1,6 @@
 {
     'name': 'Car Rental - Accounting Bridge',
-    'version': '1.0',
+    'version': '20.0.1.0.0',
     'category': 'Services',
     'summary': 'Car Rental and Invoicing integration',
     'author': 'Tersom',
@@ -8,9 +8,6 @@
     'data': [
         'views/car_rental_order_views.xml',
         'views/account_move.xml'
-    ],
-    'demo': [
-        'demo/demo.xml',
     ],
     'installable': True,
     'application': False,

@@ -3,7 +3,7 @@ from odoo.http import request
 import json
 
 class CarRentalController(http.Controller):
-    @http.route('/car_rental/overdue_count', type='json', auth='user')
+    @http.route('/car_rental/overdue_count', type='jsonrpc', auth='user')
     def get_overdue_count(self, **kwargs):
         count = request.env['car.rental.order'].search_count([
             ('state','=','confirmed'),

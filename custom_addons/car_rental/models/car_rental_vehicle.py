@@ -24,10 +24,14 @@ class CarRentalVehicle(models.Model):
     feature_ids = fields.Many2many('car.rental.feature', string='Vehicle Features')
     milage = fields.Integer(string='Mileage', required=True, default=0)
 
-    _sql_constraints = [
-        ('license_plate_unique', 'UNIQUE(license_plate)', 'License plate must be unique.'),
-        ('daily_rate_positive', 'CHECK(daily_rate >= 0)', 'Daily rate cannot be negative.')
-    ]
+    _license_plate_unique = models.Constraint(
+        'UNIQUE(license_plate)',
+        "License plate must be unique.",
+    )
+    _daily_rate_positive = models.Constraint(
+        'CHECK(daily_rate >= 0)',
+        "Daily rate cannot be negative.",
+    )
 
     @api.constrains('plate_expiry_date', 'state')
     def _check_expiry_plate(self):
