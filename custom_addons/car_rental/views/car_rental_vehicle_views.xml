@@ -73,7 +73,7 @@
                 <field name="category_id" />
                 <filter name="Available" string="Available" domain="[('state', '=', 'available')]" />
                 <filter name="Rented" string="Rented" domain="[('state', '=', 'rented')]" />
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_by_category" string="Category" context="{'group_by': 'category_id'}" />
                 </group>
             </search>
